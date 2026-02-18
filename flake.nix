@@ -30,7 +30,7 @@
         in
         {
           packages.default = pkgs.stdenvNoCC.mkDerivation {
-            pname = "kimi-tool-call-fixer";
+            pname = "kimi-tool-fix";
             version = "0.1.0";
 
             src = ./.;
@@ -39,30 +39,30 @@
 
             installPhase = ''
               mkdir -p $out/bin
-              mkdir -p $out/share/kimi-tool-call-fixer
+              mkdir -p $out/share/kimi-tool-fix
 
-              cp main.py $out/share/kimi-tool-call-fixer/
-              cp requirements.txt $out/share/kimi-tool-call-fixer/
+              cp main.py $out/share/kimi-tool-fix/
+              cp requirements.txt $out/share/kimi-tool-fix/
 
-              cat > $out/bin/kimi-tool-call-fixer << EOF
+              cat > $out/bin/kimi-tool-fix << EOF
               #!/usr/bin/env bash
               export PYTHONPATH="${pythonEnv}/${python.sitePackages}:$PYTHONPATH"
-              exec ${pythonEnv}/bin/python $out/share/kimi-tool-call-fixer/main.py "\$@"
+              exec ${pythonEnv}/bin/python $out/share/kimi-tool-fix/main.py "\$@"
               EOF
 
-              chmod +x $out/bin/kimi-tool-call-fixer
+              chmod +x $out/bin/kimi-tool-fix
             '';
 
             meta = with pkgs.lib; {
               description = "OpenAI-compatible proxy that fixes Kimi K2.5's raw tool call tokens";
               license = licenses.mit;
-              mainProgram = "kimi-tool-call-fixer";
+              mainProgram = "kimi-tool-fix";
             };
           };
 
           apps.default = {
             type = "app";
-            program = "${config.packages.default}/bin/kimi-tool-call-fixer";
+            program = "${config.packages.default}/bin/kimi-tool-fix";
             meta = config.packages.default.meta;
           };
         };
@@ -77,16 +77,16 @@
           }:
           with lib;
           let
-            cfg = config.services.kimi-tool-call-fixer;
+            cfg = config.services.kimi-tool-fix;
           in
           {
-            options.services.kimi-tool-call-fixer = {
+            options.services.kimi-tool-fix = {
               enable = mkEnableOption "Kimi K2.5 Tool Call Fixer proxy";
 
               package = mkOption {
                 type = types.package;
                 inherit (self.packages.${pkgs.system}) default;
-                description = "The package to use for kimi-tool-call-fixer";
+                description = "The package to use for kimi-tool-fix";
               };
 
               serverUrl = mkOption {
@@ -127,14 +127,14 @@
             };
 
             config = mkIf cfg.enable {
-              systemd.services.kimi-tool-call-fixer = {
+              systemd.services.kimi-tool-fix = {
                 description = "Kimi K2.5 Tool Call Fixer - OpenAI-compatible proxy";
                 after = [ "network.target" ];
                 wantedBy = [ "multi-user.target" ];
 
                 serviceConfig = {
                   Type = "simple";
-                  ExecStart = "${cfg.package}/bin/kimi-tool-call-fixer";
+                  ExecStart = "${cfg.package}/bin/kimi-tool-fix";
                   Restart = "on-failure";
                   RestartSec = 5;
 
